@@ -1,20 +1,22 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useApp } from '../App';
+import { useLang } from '../i18n/index.jsx';
 import { calcStats, fmt, fmtDate, daysLeft, initials } from '../store/loanStore';
-
-const FILTERS = [
-  { key: 'all', label: 'Alle' },
-  { key: 'active', label: 'Aktiv' },
-  { key: 'overdue', label: 'Überfällig' },
-  { key: 'completed', label: 'Abgeschlossen' },
-];
 
 export default function LoanList() {
   const { data } = useApp();
+  const { t } = useLang();
   const navigate = useNavigate();
   const [search, setSearch] = useState('');
   const [filter, setFilter] = useState('all');
+
+  const filters = [
+    { key: 'all', label: t('filter_all') },
+    { key: 'active', label: t('filter_active') },
+    { key: 'overdue', label: t('filter_overdue') },
+    { key: 'completed', label: t('filter_completed') },
+  ];
 
   const loans = (data.loans || []).filter(loan => {
     const stats = calcStats(loan);
@@ -34,8 +36,8 @@ export default function LoanList() {
   return (
     <div className="page">
       <div className="page-header">
-        <div className="page-title">Kredite</div>
-        <div className="page-subtitle">{(data.loans || []).length} eingetragen</div>
+        <div className="page-title">{t('list_title')}</div>
+        <div className="page-subtitle">{(data.loans || []).length} {t('list_subtitle')}</div>
       </div>
 
       <div className="search-bar">
@@ -46,14 +48,14 @@ export default function LoanList() {
           type="search"
           className="form-input"
           style={{ paddingLeft: 44, background: 'var(--card)' }}
-          placeholder="Nach Namen suchen…"
+          placeholder={t('list_search')}
           value={search}
           onChange={e => setSearch(e.target.value)}
         />
       </div>
 
       <div className="chips">
-        {FILTERS.map(f => (
+        {filters.map(f => (
           <button key={f.key} className={`chip ${filter === f.key ? 'active' : ''}`} onClick={() => setFilter(f.key)}>
             {f.label}
           </button>
@@ -64,9 +66,9 @@ export default function LoanList() {
         {loans.length === 0 ? (
           <div className="empty-state" style={{ paddingTop: 40 }}>
             <div className="empty-icon">🔍</div>
-            <div className="empty-title">Keine Kredite gefunden</div>
+            <div className="empty-title">{t('list_empty_title')}</div>
             <div className="empty-text">
-              {search ? 'Versuche einen anderen Suchbegriff.' : 'Noch keine Kredite in dieser Kategorie.'}
+              {search ? t('list_empty_search') : t('list_empty_filter')}
             </div>
           </div>
         ) : (
@@ -78,9 +80,17 @@ export default function LoanList() {
 }
 
 function LoanCard({ loan, onClick }) {
+  const { t } = useLang();
   const stats = calcStats(loan);
   const d = daysLeft(loan.dueDate);
   const isDone = loan.status === 'completed';
+
+  const dueLabel = () => {
+    if (isDone || d === null) return '';
+    if (d < 0) return `${Math.abs(d)}${t('dash_days_overdue')}`;
+    if (d === 0) return t('dash_due_today');
+    return `${t('dash_days_left')} ${d}${t('dash_days_unit')}`;
+  };
 
   return (
     <div className="loan-card" onClick={onClick}>
@@ -97,21 +107,21 @@ function LoanCard({ loan, onClick }) {
         </div>
         <div>
           {isDone
-            ? <span className="badge done">✓ Bezahlt</span>
+            ? <span className="badge done">{t('badge_paid')}</span>
             : stats.isOverdue
-            ? <span className="badge overdue">Überfällig</span>
-            : <span className="badge active">Aktiv</span>
+            ? <span className="badge overdue">{t('badge_overdue')}</span>
+            : <span className="badge active">{t('badge_active')}</span>
           }
         </div>
       </div>
 
       <div className="loan-amounts">
         <div className="loan-total">
-          Geliehen: <span>{fmt(stats.base, loan.currency)}</span>
-          {stats.fee > 0 && <span style={{ color: 'var(--blue)', marginLeft: 4, fontSize: 12 }}>+{fmt(stats.fee, loan.currency)} Gebühr</span>}
+          {t('lent')} <span>{fmt(stats.base, loan.currency)}</span>
+          {stats.fee > 0 && <span style={{ color: 'var(--blue)', marginLeft: 4, fontSize: 12 }}>+{fmt(stats.fee, loan.currency)} {t('fee_label')}</span>}
         </div>
         <div className="loan-outstanding">
-          <div className="loan-outstanding-label">Ausstehend</div>
+          <div className="loan-outstanding-label">{t('outstanding_label')}</div>
           <div className={`loan-outstanding-value ${isDone ? 'done' : stats.isOverdue ? 'overdue' : ''}`}>
             {fmt(stats.outstanding, loan.currency)}
           </div>
@@ -126,10 +136,10 @@ function LoanCard({ loan, onClick }) {
           />
         </div>
         <div className="progress-labels">
-          <span>{Math.round(stats.pct)}% zurückgezahlt</span>
+          <span>{Math.round(stats.pct)}% {t('repaid_pct')}</span>
           {loan.dueDate && (
             <span style={{ color: d !== null && d < 0 ? 'var(--red)' : d !== null && d <= 14 ? 'var(--orange)' : 'var(--text3)' }}>
-              {isDone ? '' : d === null ? '' : d < 0 ? `${Math.abs(d)}T überfällig` : d === 0 ? 'Heute fällig' : `noch ${d}T`}
+              {dueLabel()}
             </span>
           )}
         </div>

@@ -1,12 +1,8 @@
 import React, { useState } from 'react';
-
-const TYPES = [
-  { key: 'cash',     emoji: '💵', label: 'Bargeld' },
-  { key: 'transfer', emoji: '🏦', label: 'Überweisung' },
-  { key: 'inkind',   emoji: '🎁', label: 'Naturalien' },
-];
+import { useLang } from '../i18n/index.jsx';
 
 export default function PaymentModal({ currency = 'EUR', onSave, onClose }) {
+  const { t } = useLang();
   const [type, setType] = useState('cash');
   const [date, setDate] = useState(new Date().toISOString().split('T')[0]);
   const [amount, setAmount] = useState('');
@@ -14,13 +10,19 @@ export default function PaymentModal({ currency = 'EUR', onSave, onClose }) {
   const [description, setDescription] = useState('');
   const [error, setError] = useState('');
 
+  const types = [
+    { key: 'cash',     emoji: '💵', label: t('pay_cash_label') },
+    { key: 'transfer', emoji: '🏦', label: t('pay_transfer_label') },
+    { key: 'inkind',   emoji: '🎁', label: t('pay_inkind_label') },
+  ];
+
   const handleSave = () => {
-    if (!date) { setError('Bitte Datum angeben.'); return; }
+    if (!date) { setError(t('pay_err_date')); return; }
     if (type !== 'inkind' && (!amount || isNaN(+amount) || +amount <= 0)) {
-      setError('Bitte gültigen Betrag eingeben.'); return;
+      setError(t('pay_err_amount')); return;
     }
     if (type === 'inkind' && !description) {
-      setError('Bitte Art der Naturalien angeben.'); return;
+      setError(t('pay_err_desc')); return;
     }
     onSave({
       type,
@@ -35,19 +37,19 @@ export default function PaymentModal({ currency = 'EUR', onSave, onClose }) {
     <div className="modal-overlay" onClick={onClose}>
       <div className="modal-sheet" onClick={e => e.stopPropagation()}>
         <div className="modal-handle" />
-        <div className="modal-title">Zahlung eintragen</div>
+        <div className="modal-title">{t('pay_modal_title')}</div>
 
         <div className="form-group">
-          <div className="form-label">Art der Zahlung</div>
+          <div className="form-label">{t('pay_type_label')}</div>
           <div className="type-selector">
-            {TYPES.map(t => (
+            {types.map(tp => (
               <button
-                key={t.key}
-                className={`type-option ${type === t.key ? 'active' : ''}`}
-                onClick={() => setType(t.key)}
+                key={tp.key}
+                className={`type-option ${type === tp.key ? 'active' : ''}`}
+                onClick={() => setType(tp.key)}
               >
-                <span className="type-emoji">{t.emoji}</span>
-                {t.label}
+                <span className="type-emoji">{tp.emoji}</span>
+                {tp.label}
               </button>
             ))}
           </div>
@@ -55,7 +57,7 @@ export default function PaymentModal({ currency = 'EUR', onSave, onClose }) {
 
         <div className="form-row">
           <div className="form-group">
-            <label className="form-label">Datum</label>
+            <label className="form-label">{t('pay_date')}</label>
             <input
               type="date"
               className="form-input"
@@ -66,7 +68,7 @@ export default function PaymentModal({ currency = 'EUR', onSave, onClose }) {
 
           {type !== 'inkind' ? (
             <div className="form-group">
-              <label className="form-label">Betrag ({currency})</label>
+              <label className="form-label">{t('pay_amount')} ({currency})</label>
               <input
                 type="number"
                 inputMode="decimal"
@@ -80,7 +82,7 @@ export default function PaymentModal({ currency = 'EUR', onSave, onClose }) {
             </div>
           ) : (
             <div className="form-group">
-              <label className="form-label">Schätzwert ({currency})</label>
+              <label className="form-label">{t('pay_est')} ({currency})</label>
               <input
                 type="number"
                 inputMode="decimal"
@@ -97,21 +99,19 @@ export default function PaymentModal({ currency = 'EUR', onSave, onClose }) {
 
         <div className="form-group">
           <label className="form-label">
-            {type === 'inkind' ? 'Beschreibung (z.B. "1 Sack Reis")' : 'Notiz (optional)'}
+            {type === 'inkind' ? t('pay_desc_inkind') : t('pay_desc_other')}
           </label>
           <input
             type="text"
             className="form-input"
-            placeholder={type === 'inkind' ? '1 Sack Reis, ~5 kg' : 'Überweisung via PayPal…'}
+            placeholder={type === 'inkind' ? t('pay_ph_inkind') : t('pay_ph_other')}
             value={description}
             onChange={e => setDescription(e.target.value)}
           />
         </div>
 
         {type === 'inkind' && (
-          <div className="form-hint" style={{ marginBottom: 16 }}>
-            💡 Naturalien werden mit dem Schätzwert auf den ausstehenden Betrag angerechnet.
-          </div>
+          <div className="form-hint" style={{ marginBottom: 16 }}>{t('pay_inkind_hint')}</div>
         )}
 
         {error && (
@@ -121,8 +121,8 @@ export default function PaymentModal({ currency = 'EUR', onSave, onClose }) {
         )}
 
         <div className="btn-row" style={{ padding: 0, marginTop: 4 }}>
-          <button className="btn btn-ghost" style={{ flex: 1 }} onClick={onClose}>Abbrechen</button>
-          <button className="btn btn-gold" style={{ flex: 2 }} onClick={handleSave}>Zahlung speichern</button>
+          <button className="btn btn-ghost" style={{ flex: 1 }} onClick={onClose}>{t('cancel')}</button>
+          <button className="btn btn-gold" style={{ flex: 2 }} onClick={handleSave}>{t('pay_save')}</button>
         </div>
       </div>
     </div>

@@ -1,15 +1,16 @@
 import React, { useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useApp } from '../App';
+import { useLang } from '../i18n/index.jsx';
 
 const CURRENCIES = ['EUR', 'USD', 'GBP', 'CHF', 'PHP', 'THB', 'IDR', 'VND', 'MXN', 'BRL'];
-
 const today = () => new Date().toISOString().split('T')[0];
 
 export default function LoanForm({ editing }) {
   const { id } = useParams();
   const navigate = useNavigate();
   const { data, addLoan, updateLoan } = useApp();
+  const { t } = useLang();
 
   const existing = editing ? (data.loans || []).find(l => l.id === id) : null;
 
@@ -27,9 +28,9 @@ export default function LoanForm({ editing }) {
   const set = (field, value) => setForm(f => ({ ...f, [field]: value }));
 
   const handleSave = () => {
-    if (!form.borrowerName.trim()) { setError('Bitte Namen angeben.'); return; }
-    if (!form.amount || isNaN(+form.amount) || +form.amount <= 0) { setError('Bitte gültigen Betrag eingeben.'); return; }
-    if (!form.dateGiven) { setError('Bitte Datum angeben.'); return; }
+    if (!form.borrowerName.trim()) { setError(t('form_err_name')); return; }
+    if (!form.amount || isNaN(+form.amount) || +form.amount <= 0) { setError(t('form_err_amount')); return; }
+    if (!form.dateGiven) { setError(t('form_err_date')); return; }
 
     const fields = {
       borrowerName: form.borrowerName.trim(),
@@ -56,17 +57,16 @@ export default function LoanForm({ editing }) {
         <button className="back-btn" onClick={() => navigate(-1)}>
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round"><polyline points="15 18 9 12 15 6"/></svg>
         </button>
-        <div className="header-row-title">{editing ? 'Kredit bearbeiten' : 'Neuer Kredit'}</div>
+        <div className="header-row-title">{editing ? t('form_edit') : t('form_new')}</div>
       </div>
 
       <div className="form-page">
-
         <div className="form-group">
-          <label className="form-label">Kreditnehmer *</label>
+          <label className="form-label">{t('form_borrower')}</label>
           <input
             type="text"
             className="form-input"
-            placeholder="Name der Person"
+            placeholder={t('form_borrower_ph')}
             value={form.borrowerName}
             onChange={e => set('borrowerName', e.target.value)}
             autoFocus={!editing}
@@ -75,7 +75,7 @@ export default function LoanForm({ editing }) {
 
         <div className="form-row">
           <div className="form-group">
-            <label className="form-label">Betrag *</label>
+            <label className="form-label">{t('form_amount')}</label>
             <input
               type="number"
               inputMode="decimal"
@@ -88,7 +88,7 @@ export default function LoanForm({ editing }) {
             />
           </div>
           <div className="form-group">
-            <label className="form-label">Währung</label>
+            <label className="form-label">{t('form_currency')}</label>
             <select className="form-input" value={form.currency} onChange={e => set('currency', e.target.value)}>
               {CURRENCIES.map(c => <option key={c} value={c}>{c}</option>)}
             </select>
@@ -97,7 +97,7 @@ export default function LoanForm({ editing }) {
 
         <div className="form-row">
           <div className="form-group">
-            <label className="form-label">Ausgezahlt am *</label>
+            <label className="form-label">{t('form_date_given')}</label>
             <input
               type="date"
               className="form-input"
@@ -106,7 +106,7 @@ export default function LoanForm({ editing }) {
             />
           </div>
           <div className="form-group">
-            <label className="form-label">Fällig am</label>
+            <label className="form-label">{t('form_due_date')}</label>
             <input
               type="date"
               className="form-input"
@@ -119,8 +119,8 @@ export default function LoanForm({ editing }) {
 
         <div className="form-group">
           <label className="form-label">
-            Wise-Gebühr ({form.currency})
-            <span className="tag fee" style={{ marginLeft: 8 }}>optional</span>
+            {t('form_wise_fee')} ({form.currency})
+            <span className="tag fee" style={{ marginLeft: 8 }}>{t('optional')}</span>
           </label>
           <input
             type="number"
@@ -132,16 +132,14 @@ export default function LoanForm({ editing }) {
             min="0"
             step="0.01"
           />
-          <div className="form-hint">
-            Überweisungsgebühr via Wise – wird dem ausstehenden Betrag zugerechnet.
-          </div>
+          <div className="form-hint">{t('form_wise_hint')}</div>
         </div>
 
         <div className="form-group">
-          <label className="form-label">Notizen</label>
+          <label className="form-label">{t('form_notes')}</label>
           <textarea
             className="form-input form-textarea"
-            placeholder="Zweck des Kredits, Abmachungen, besondere Konditionen…"
+            placeholder={t('form_notes_ph')}
             value={form.notes}
             onChange={e => set('notes', e.target.value)}
           />
@@ -154,7 +152,7 @@ export default function LoanForm({ editing }) {
         )}
 
         <button className="btn btn-gold" onClick={handleSave}>
-          {editing ? '✓ Änderungen speichern' : '✓ Kredit eintragen'}
+          {editing ? t('form_save_edit') : t('form_save_new')}
         </button>
       </div>
     </div>

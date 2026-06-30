@@ -6,6 +6,7 @@ import LoanList from './components/LoanList';
 import LoanDetail from './components/LoanDetail';
 import LoanForm from './components/LoanForm';
 import { load, persist, uid } from './store/loanStore';
+import { LangProvider, useLang } from './i18n/index.jsx';
 import './App.css';
 
 export const Ctx = createContext(null);
@@ -81,19 +82,40 @@ export default function App() {
 
   return (
     <Ctx.Provider value={ctx}>
-      <HashRouter>
-        <div className="app-shell">
-          <Routes>
-            <Route path="/" element={<Dashboard />} />
-            <Route path="/loans" element={<LoanList />} />
-            <Route path="/loans/new" element={<LoanForm />} />
-            <Route path="/loans/:id" element={<LoanDetail />} />
-            <Route path="/loans/:id/edit" element={<LoanForm editing />} />
-            <Route path="*" element={<Navigate to="/" replace />} />
-          </Routes>
-          <NavBar />
-        </div>
-      </HashRouter>
+      <LangProvider>
+        <HashRouter>
+          <div className="app-shell">
+            <LangToggle />
+            <Routes>
+              <Route path="/" element={<Dashboard />} />
+              <Route path="/loans" element={<LoanList />} />
+              <Route path="/loans/new" element={<LoanForm />} />
+              <Route path="/loans/:id" element={<LoanDetail />} />
+              <Route path="/loans/:id/edit" element={<LoanForm editing />} />
+              <Route path="*" element={<Navigate to="/" replace />} />
+            </Routes>
+            <NavBar />
+          </div>
+        </HashRouter>
+      </LangProvider>
     </Ctx.Provider>
+  );
+}
+
+function LangToggle() {
+  const { lang, toggle } = useLang();
+  return (
+    <button
+      onClick={toggle}
+      style={{
+        position: 'fixed', top: 16, right: 16, zIndex: 50,
+        background: 'rgba(17,34,68,0.9)', border: '1px solid rgba(240,185,11,0.3)',
+        borderRadius: 20, padding: '5px 12px', color: 'var(--gold)',
+        fontSize: 13, fontWeight: 700, cursor: 'pointer', letterSpacing: 1,
+        backdropFilter: 'blur(8px)', WebkitBackdropFilter: 'blur(8px)',
+      }}
+    >
+      {lang === 'de' ? 'EN' : 'DE'}
+    </button>
   );
 }

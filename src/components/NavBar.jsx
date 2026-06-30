@@ -1,5 +1,6 @@
 import React from 'react';
 import { NavLink, useNavigate, useLocation } from 'react-router-dom';
+import { useLang } from '../i18n/index.jsx';
 
 const IconHome = () => (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
@@ -23,6 +24,7 @@ const IconPlus = () => (
 export default function NavBar() {
   const navigate = useNavigate();
   const { pathname } = useLocation();
+  const { t } = useLang();
 
   const isActive = (path) => {
     if (path === '/') return pathname === '/';
@@ -33,17 +35,17 @@ export default function NavBar() {
     <nav className="nav-bar">
       <NavLink to="/" className={() => `nav-tab ${isActive('/') ? 'active' : ''}`}>
         <IconHome />
-        Übersicht
+        {t('nav_overview')}
       </NavLink>
 
       <button className="nav-add" onClick={() => navigate('/loans/new')}>
         <div className="nav-add-circle"><IconPlus /></div>
-        <span style={{ color: 'var(--text3)', fontSize: 11, fontWeight: 600 }}>Neu</span>
+        <span style={{ color: 'var(--text3)', fontSize: 11, fontWeight: 600 }}>{t('nav_new')}</span>
       </button>
 
       <NavLink to="/loans" className={() => `nav-tab ${isActive('/loans') ? 'active' : ''}`}>
         <IconList />
-        Kredite
+        {t('nav_loans')}
       </NavLink>
     </nav>
   );
